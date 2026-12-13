@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Velsa Events</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="portal-page">
+    <main class="portal-card">
+        <a class="logo portal-logo" href="/"><span class="logo-mark">V</span><span>Velsa <em>Events</em></span></a>
+        <span class="section-kicker">Private portal</span>
+        <h1>Admin Login</h1>
+        <p class="portal-intro">Sign in with an authorised administrator account. Admin accounts are created privately by the site operator.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}<p class="portal-message {{ category }}">{{ message }}</p>{% endfor %}
+        {% endwith %}
+        <form method="post" action="/admin/login" class="portal-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+            <label>Email address<input name="email" type="email" autocomplete="username" required></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+            <button type="submit" class="modal-submit">Sign in securely</button>
+        </form>
+        <a class="portal-back" href="/">← Back to Velsa Events</a>
+    </main>
+</body>
+</html>

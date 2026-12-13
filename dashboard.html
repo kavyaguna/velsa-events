@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ role|title }} Dashboard | Velsa Events</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="portal-page dashboard-page">
+    <header class="portal-header">
+        <a class="logo portal-logo" href="/"><span class="logo-mark">V</span><span>Velsa <em>Events</em></span></a>
+        <div class="portal-user"><span>{{ user.name }}</span><form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token_value }}"><button class="portal-logout" type="submit">Logout</button></form></div>
+    </header>
+    <main class="dashboard-shell">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}<p class="portal-message {{ category }}">{{ message }}</p>{% endfor %}
+        {% endwith %}
+        <span class="section-kicker">{{ role }} portal</span>
+        <h1>{{ role|title }} Dashboard</h1>
+        <p class="portal-intro">
+            {% if role == "customer" %}Browse services, manage your profile and track event bookings.{% elif role == "vendor" %}Manage your business, services and customer booking requests.{% else %}Manage platform accounts, vendor approvals, services, packages, bookings and enquiries.{% endif %}
+        </p>
+
+        {% if role == "customer" %}
+            <section class="portal-section">
+                <h2>My profile</h2>
+                <form method="post" action="/customer/profile" class="portal-form profile-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+                    <label>Name<input name="name" value="{{ user.name }}" required></label>
+                    <label>Email<input value="{{ user.email }}" disabled></label>
+                    <button class="portal-action" type="submit">Save profile</button>
+                </form>
+            </section>
+            <section class="portal-section">
+                <h2>Browse services</h2>
+                <div class="portal-grid">
+                    {% for service in services %}
+                    <article class="portal-item">
+                        {% if service.image_filename %}<img class="portal-service-image" src="{{ url_for('uploaded_image', filename=service.image_filename) }}" alt="{{ service.name }}">{% endif %}
+                        <h3>{{ service.name }}</h3><p>{{ service.description }}</p><strong>₹{{ "%.2f"|format(service.price) }}</strong>
+                        <form method="post" action="{{ url_for('book_service') }}" class="portal-inline-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}"><input type="hidden" name="service_id" value="{{ service.id }}">
+                            <label>Event date<input name="event_date" type="date" required></label><button class="portal-action" type="submit">Request booking</button>
+                        </form>
+                        <form method="post" action="{{ url_for('toggle_wishlist', service_id=service.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token_value }}"><button class="portal-link-button" type="submit">♡ Save to wishlist</button></form>
+                    </article>
+                    {% else %}<p class="portal-empty">No approved services are available yet.</p>{% endfor %}
+                </div>
+            </section>
+            <section class="portal-section">
+                <h2>My bookings</h2>
+                <div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Service</th><th>Event date</th><th>Status</th></tr></thead><tbody>
+                    {% for booking in bookings %}<tr><td>{{ booking.service.name }}</td><td>{{ booking.event_date }}</td><td>{{ booking.status|title }}</td></tr>{% else %}<tr><td colspan="3">No bookings yet.</td></tr>{% endfor %}
+                </tbody></table></div>
+            </section>
+            <section class="portal-section">
+                <h2>Wishlist</h2>
+                <p class="portal-empty">{% if wishlist %}{% for item in wishlist %}{{ item.service.name }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}Your saved services will appear here.{% endif %}</p>
+            </section>
+            <section class="portal-section">
+                <h2>Packages</h2>
+                <div class="portal-grid">{% for package in packages %}<article class="portal-item"><h3>{{ package.name }}</h3><p>{{ package.description }}</p><strong>₹{{ "%.2f"|format(package.price) }}</strong></article>{% else %}<p class="portal-empty">Packages will appear here when available.</p>{% endfor %}</div>
+            </section>
+        {% elif role == "vendor" %}
+            <section class="portal-section">
+                <h2>Business details</h2>
+                <p><strong>{{ user.business_name }}</strong> · {{ user.services_offered }}</p>
+            </section>
+            <section class="portal-section">
+                <h2>Add a service</h2>
+                <p class="portal-intro">New services are reviewed by an admin before customers can book them.</p>
+                <form method="post" action="/vendor/services" enctype="multipart/form-data" class="portal-form vendor-service-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+                    <label>Service name<input name="name" required maxlength="120"></label>
+                    <label>Description<textarea name="description" rows="3" maxlength="1000"></textarea></label>
+                    <label>Price (₹)<input name="price" type="number" min="0" step="0.01" required></label>
+                    <label>Service image<input name="image" type="file" accept=".jpg,.jpeg,.png,.webp"></label>
+                    <button class="portal-action" type="submit">Submit service for review</button>
+                </form>
+            </section>
+            <section class="portal-section">
+                <h2>My services</h2>
+                <div class="portal-grid">{% for service in services %}<article class="portal-item">{% if service.image_filename %}<img class="portal-service-image" src="{{ url_for('uploaded_image', filename=service.image_filename) }}" alt="{{ service.name }}">{% endif %}<h3>{{ service.name }}</h3><p>{{ service.description }}</p><strong>₹{{ "%.2f"|format(service.price) }}</strong><p class="status-label">{{ "Approved" if service.approved else "Pending review" }}</p></article>{% else %}<p class="portal-empty">You have not added services yet.</p>{% endfor %}</div>
+            </section>
+            <section class="portal-section">
+                <h2>Booking requests</h2>
+                <div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Customer</th><th>Service</th><th>Event date</th><th>Status</th><th>Update</th></tr></thead><tbody>
+                    {% for booking in bookings %}<tr><td>{{ booking.customer.name }}</td><td>{{ booking.service.name }}</td><td>{{ booking.event_date }}</td><td>{{ booking.status|title }}</td><td><form method="post" action="{{ url_for('update_booking', booking_id=booking.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token_value }}"><select name="status"><option value="confirmed">Confirm</option><option value="rejected">Reject</option><option value="completed">Complete</option></select><button class="portal-action" type="submit">Update</button></form></td></tr>{% else %}<tr><td colspan="5">No booking requests yet.</td></tr>{% endfor %}
+                </tbody></table></div>
+            </section>
+        {% else %}
+            <section class="portal-section">
+                <h2>Overview</h2>
+                <div class="dashboard-stats"><p><span>Customers</span><strong>{{ customers|length }}</strong></p><p><span>Vendors pending approval</span><strong>{{ pending_count }}</strong></p><p><span>Services</span><strong>{{ services|length }}</strong></p><p><span>Bookings</span><strong>{{ bookings|length }}</strong></p><p><span>Enquiries</span><strong>{{ enquiries|length }}</strong></p></div>
+            </section>
+            <section class="portal-section">
+                <h2>Vendor accounts</h2>
+                <div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Business</th><th>Contact</th><th>Services</th><th>Status</th><th>Review</th></tr></thead><tbody>
+                    {% for vendor in vendors %}<tr><td>{{ vendor.business_name }}</td><td>{{ vendor.name }}<br>{{ vendor.email }}</td><td>{{ vendor.services_offered }}</td><td>{{ vendor.status|title }}</td><td>{% if vendor.status == "pending" %}<form method="post" action="{{ url_for('review_vendor', user_id=vendor.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token_value }}"><button class="portal-action" name="status" value="approved">Approve</button><button class="portal-action secondary-action" name="status" value="rejected">Reject</button></form>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="5">No vendor accounts yet.</td></tr>{% endfor %}
+                </tbody></table></div>
+            </section>
+            <section class="portal-section">
+                <h2>Customers</h2>
+                <div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Status</th><th>Access</th></tr></thead><tbody>
+                    {% for customer in customers %}<tr><td>{{ customer.name }}</td><td>{{ customer.email }}</td><td>{{ customer.created_at.strftime("%Y-%m-%d") }}</td><td>{{ customer.status|title }}</td><td><form method="post" action="{{ url_for('update_customer_status', user_id=customer.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token_value }}"><button class="portal-action" name="status" value="{{ 'disabled' if customer.status == 'active' else 'active' }}">{{ "Disable" if customer.status == "active" else "Enable" }}</button></form></td></tr>{% else %}<tr><td colspan="5">No customers yet.</td></tr>{% endfor %}
+                </tbody></table></div>
+            </section>
+            <section class="portal-section">
+                <h2>Service listings</h2>
+                <div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Service</th><th>Vendor</th><th>Price</th><th>Status</th><th>Review</th></tr></thead><tbody>
+                    {% for service in services %}<tr><td>{{ service.name }}</td><td>{{ service.vendor.business_name }}</td><td>₹{{ "%.2f"|format(service.price) }}</td><td>{{ "Approved" if service.approved else "Pending" }}</td><td><form method="post" action="{{ url_for('review_service', service_id=service.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token_value }}"><button class="portal-action" name="approved" value="1">Approve</button><button class="portal-action secondary-action" name="approved" value="0">Reject</button></form></td></tr>{% else %}<tr><td colspan="5">No services submitted yet.</td></tr>{% endfor %}
+                </tbody></table></div>
+            </section>
+            <section class="portal-section">
+                <h2>Packages</h2>
+                <form method="post" action="/admin/packages" class="portal-form admin-package-form"><input type="hidden" name="csrf_token" value="{{ csrf_token_value }}"><label>Name<input name="name" required></label><label>Description<input name="description"></label><label>Price (₹)<input name="price" type="number" min="0" step="0.01" required></label><button class="portal-action" type="submit">Add package</button></form>
+                <ul class="portal-package-list">{% for package in packages %}<li>{{ package.name }} — ₹{{ "%.2f"|format(package.price) }} ({{ "Active" if package.active else "Hidden" }})<form method="post" action="{{ url_for('toggle_package', package_id=package.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token_value }}"><button class="portal-link-button" type="submit">Toggle visibility</button></form></li>{% else %}<li>No packages created yet.</li>{% endfor %}</ul>
+            </section>
+            <section class="portal-section">
+                <h2>Bookings</h2>
+                <div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Customer</th><th>Service</th><th>Vendor</th><th>Date</th><th>Status</th><th>Update</th></tr></thead><tbody>
+                    {% for booking in bookings %}<tr><td>{{ booking.customer.name }}</td><td>{{ booking.service.name }}</td><td>{{ booking.service.vendor.business_name }}</td><td>{{ booking.event_date }}</td><td>{{ booking.status|title }}</td><td><form method="post" action="{{ url_for('admin_update_booking', booking_id=booking.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token_value }}"><select name="status"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="rejected">Rejected</option><option value="completed">Completed</option></select><button class="portal-action" type="submit">Update</button></form></td></tr>{% else %}<tr><td colspan="6">No bookings yet.</td></tr>{% endfor %}
+                </tbody></table></div>
+            </section>
+            <section class="portal-section">
+                <h2>Enquiries</h2>
+                <div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Received</th></tr></thead><tbody>
+                    {% for enquiry in enquiries %}<tr><td>{{ enquiry.name }}</td><td>{{ enquiry.email }}</td><td>{{ enquiry.message }}</td><td>{{ enquiry.created_at.strftime("%Y-%m-%d") }}</td></tr>{% else %}<tr><td colspan="4">No enquiries yet.</td></tr>{% endfor %}
+                </tbody></table></div>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

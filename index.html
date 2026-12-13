@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token_value }}">
+    <title>Velsa Events | Make Every Celebration Special</title>
+    <meta name="description" content="Elegant event decoration, mehendi and makeup services for memorable celebrations.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar">
+            <a class="logo" href="#home" aria-label="Velsa Events home">
+                <span class="logo-mark">V</span>
+                <span>Velsa <em>Events</em></span>
+            </a>
+            <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-panel">
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#packages">Packages</a></li>
+                    <li><a href="#locations">Locations</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            <form class="nav-search" role="search">
+                <label for="site-search" class="sr-only">Search Velsa Events</label>
+                <input id="site-search" type="search" placeholder="Search services">
+                <button type="submit" aria-label="Search">⌕</button>
+            </form>
+            <div class="nav-buttons account-actions">
+                <button type="button" class="login-btn account-btn" data-account-action="login">Login</button>
+                <button type="button" class="register-btn account-btn" data-account-action="register">Register</button>
+                <button type="button" class="cart-btn" id="open-cart" aria-label="Open cart" title="Cart">
+                    <span aria-hidden="true">🛒</span><b id="cart-count">0</b>
+                </button>
+                <button type="button" class="wishlist-btn" aria-label="Wishlist" title="Wishlist">
+                    <span aria-hidden="true">♡</span><b id="wishlist-count">0</b>
+                </button>
+            </div>
+        </nav>
+    </header>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="site-flash" role="status" aria-live="polite">{% for category, message in messages %}<p class="portal-message {{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    <section class="hero" id="home">
+        <div class="hero-orb hero-orb-left"></div>
+        <div class="hero-orb hero-orb-right"></div>
+        <div class="hero-content">
+            <span class="eyebrow"><i></i> Crafted with love <i></i></span>
+            <h1>Where beautiful moments<br><em>become timeless</em></h1>
+            <p>Thoughtfully designed celebrations, from intimate gatherings to grand festivities.</p>
+            <div class="hero-actions">
+                <a href="#services" class="explore-btn">Explore Services <span aria-hidden="true">→</span></a>
+                <a href="#contact" class="text-link">Plan your event</a>
+            </div>
+        </div>
+        <div class="hero-details" aria-hidden="true">
+            <span>01</span>
+            <div></div>
+            <span>Celebrations, beautifully curated</span>
+        </div>
+    </section>
+    <section class="services" id="services">
+        <div class="section-heading">
+            <span class="section-kicker">The Velsa experience</span>
+            <h2>Everything beautiful, in one place</h2>
+            <p>Every detail considered. Every moment made extraordinary.</p>
+        </div>
+        <div class="service-container">
+            <div class="service-card" role="link" tabindex="0" data-contact-service="Mehendi" aria-label="Enquire about Mehendi">
+                <div class="card-image mehendi-image"><span>01</span></div>
+                <div class="card-content">
+                    <h3>Mehendi</h3>
+                    <p>Intricate, artful designs celebrating tradition and personal style.</p>
+                    <span class="card-link">Discover <span>→</span></span>
+                    <button type="button" class="card-cart" data-cart-name="Mehendi" data-cart-price="15000" data-cart-type="Service">Add to cart</button>
+                    <button type="button" class="card-wishlist" data-service="Mehendi" aria-label="Add Mehendi to wishlist">♡</button>
+                </div>
+            </div>
+            <div class="service-card" role="link" tabindex="0" data-contact-service="Decorations" aria-label="Enquire about Decorations">
+                <div class="card-image decor-image"><span>02</span></div>
+                <div class="card-content">
+                    <h3>Decorations</h3>
+                    <p>Immersive spaces designed to feel elegant, warm and unforgettable.</p>
+                    <span class="card-link">Discover <span>→</span></span>
+                    <button type="button" class="card-cart" data-cart-name="Decorations" data-cart-price="25000" data-cart-type="Service">Add to cart</button>
+                    <button type="button" class="card-wishlist" data-service="Decorations" aria-label="Add Decorations to wishlist">♡</button>
+                </div>
+            </div>
+            <div class="service-card" role="link" tabindex="0" data-contact-service="Makeup" aria-label="Enquire about Makeup">
+                <div class="card-image makeup-image"><span>03</span></div>
+                <div class="card-content">
+                    <h3>Makeup</h3>
+                    <p>Polished looks that let your natural beauty shine through.</p>
+                    <span class="card-link">Discover <span>→</span></span>
+                    <button type="button" class="card-cart" data-cart-name="Makeup" data-cart-price="18000" data-cart-type="Service">Add to cart</button>
+                    <button type="button" class="card-wishlist" data-service="Makeup" aria-label="Add Makeup to wishlist">♡</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="locations" id="locations">
+        <div class="location-copy">
+            <span class="section-kicker">Find us near you</span>
+            <h2>Celebrations across <em>beautiful locations</em></h2>
+            <p>Choose your city and let us bring the Velsa experience to you.</p>
+        </div>
+        <div class="location-list">
+            <a href="#contact"><span><b>01</b> Visakhapatnam</span><span>Explore →</span></a>
+            <a href="#contact"><span><b>02</b> Andhra Pradesh</span><span>Explore →</span></a>
+            <a href="#contact"><span><b>03</b> Nearby cities</span><span>Explore →</span></a>
+        </div>
+    </section>
+    <section class="packages" id="packages">
+        <div class="section-heading">
+            <span class="section-kicker">Curated offerings</span>
+            <h2>Choose your package</h2>
+        </div>
+        <div class="package-grid">
+            <article class="package-card">
+                <span class="package-label">Intimate</span>
+                <h3>Simple</h3>
+                <p>For small and meaningful moments.</p>
+                <ul><li>Personal planning</li><li>One selected service</li><li>Event-day help</li></ul>
+                <strong class="package-price">Starting at ₹25,000</strong>
+                <button type="button" class="package-action" data-cart-name="Simple Package" data-cart-price="25000" data-cart-type="Package">Add to cart <span>→</span></button>
+            </article>
+            <article class="package-card featured">
+                <span class="package-label">Most loved</span>
+                <h3>Classic</h3>
+                <p>For a complete and graceful celebration.</p>
+                <ul><li>Full styling</li><li>Two selected services</li><li>Dedicated event support</li></ul>
+                <strong class="package-price">Starting at ₹55,000</strong>
+                <button type="button" class="package-action" data-cart-name="Classic Package" data-cart-price="55000" data-cart-type="Package">Add to cart <span>→</span></button>
+            </article>
+            <article class="package-card">
+                <span class="package-label">Grand</span>
+                <h3>Luxury</h3>
+                <p>For a grand celebration made just for you.</p>
+                <ul><li>Custom planning</li><li>All Velsa services</li><li>Premium event support</li></ul>
+                <strong class="package-price">Starting at ₹1,00,000</strong>
+                <button type="button" class="package-action" data-cart-name="Luxury Package" data-cart-price="100000" data-cart-type="Package">Add to cart <span>→</span></button>
+            </article>
+        </div>
+    </section>
+    <section class="contact" id="contact">
+        <div class="contact-inner">
+            <span class="section-kicker">Begin your story</span>
+            <h2>Let us make your day <em>unforgettable</em></h2>
+            <p>Tell us what you are dreaming of. We will take care of the beautiful details.</p>
+            <form method="post" action="/enquiries" class="enquiry-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+                <label>Your name<input name="name" required autocomplete="name" placeholder="Your name"></label>
+                <label>Email address<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+                <label>Tell us about your event<textarea name="message" rows="3" required placeholder="Date, location and the celebration you have in mind"></textarea></label>
+                <button type="submit" class="contact-btn">Send enquiry <span>→</span></button>
+            </form>
+        </div>
+    </section>
+    <aside class="touch-strip" aria-label="Get in touch">
+        <div>
+            <span class="touch-kicker">Have something special in mind?</span>
+            <strong>Get in touch</strong>
+        </div>
+        <p>Tell us your date, place and celebration. We will help you plan the rest.</p>
+        <a href="#contact">Contact Velsa <span>→</span></a>
+    </aside>
+    <dialog class="account-modal" id="account-modal">
+        <button type="button" class="modal-close" aria-label="Close">×</button>
+        <div class="modal-view role-picker-view">
+            <span class="section-kicker">Welcome to Velsa</span>
+            <h2 id="account-title">Choose your account</h2>
+            <p class="prototype-notice">Choose the account type for your secure sign-in. Admin access is managed privately.</p>
+            <div class="role-options">
+                <button type="button" data-auth-role="customer"><strong>Customer</strong><span>Browse, save and book services</span></button>
+                <button type="button" data-auth-role="vendor"><strong>Vendor</strong><span>Manage your business and requests</span></button>
+                <button type="button" data-auth-role="admin"><strong>Admin</strong><span>Private platform administration</span></button>
+            </div>
+            <p class="role-picker-note">Admin login is private. Admin registration is not available.</p>
+        </div>
+        <div class="modal-view login-view" hidden>
+            <button type="button" class="modal-back" data-account-back>← Choose another role</button>
+            <span class="section-kicker">Welcome to Velsa</span>
+            <h2 id="auth-heading">Customer Login</h2>
+            <p class="prototype-notice" id="auth-notice">Sign in to your Velsa account.</p>
+            <form id="account-form">
+                <label id="name-field">Full name<input name="name" type="text" autocomplete="name" placeholder="Your name"></label>
+                <label id="business-field" hidden>Business name<input name="business" type="text" autocomplete="organization" placeholder="Your business name"></label>
+                <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+                <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="10" placeholder="At least 10 characters"></label>
+                <label id="service-field" hidden>Services offered<input name="services" type="text" placeholder="e.g. Mehendi, decorations"></label>
+                <button type="submit" class="modal-submit" id="auth-submit">Continue</button>
+            </form>
+            <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
+        </div>
+    </dialog>
+    <dialog class="cart-modal" id="cart-modal">
+        <button type="button" class="modal-close" id="close-cart" aria-label="Close cart">×</button>
+        <div class="cart-view">
+            <span class="section-kicker">Your selection</span>
+            <h2>Event Cart</h2>
+            <p class="cart-intro">Add services or packages, then send a booking request for a final quote.</p>
+            <div id="cart-empty" class="cart-empty">Your cart is empty.</div>
+            <div id="cart-items" class="cart-items"></div>
+            <div class="cart-summary" id="cart-summary" hidden>
+                <span>Estimated total</span>
+                <strong id="cart-total">₹0</strong>
+            </div>
+            <form method="post" action="/enquiries" class="cart-checkout" id="cart-checkout" hidden>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+                <input type="hidden" name="message" id="cart-message">
+                <label>Your name<input name="name" required autocomplete="name"></label>
+                <label>Email address<input name="email" type="email" required autocomplete="email"></label>
+                <label>Event date<input name="event_date" type="date" required></label>
+                <button type="submit" class="modal-submit">Request booking</button>
+            </form>
+        </div>
+    </dialog>
+    <footer>
+        <div class="footer-links">
+            <a href="#services">Services</a>
+            <a href="#locations">Locations</a>
+            <a href="#packages">Packages</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <div class="footer-brand">
+            <a class="logo" href="#home"><span class="logo-mark">V</span><span>Velsa <em>Events</em></span></a>
+            <p>Beautiful moments, thoughtfully created.</p>
+        </div>
+        <p class="copyright">&copy; 2026 Velsa Events</p>
+    </footer>
+    <script src="/assets/js/script.js"></script>
+</body>
+</html>
