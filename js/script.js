@@ -49,6 +49,139 @@ searchForm.addEventListener("submit", (event) => {
     document.querySelector(match ? match[1] : "#services").scrollIntoView({ behavior: "smooth" });
 });
 
+const locationDisplay = document.querySelector("#selected-location");
+const locationStatus = document.querySelector("#location-status");
+const detectLocationButton = document.querySelector("#detect-location");
+const manualLocationForm = document.querySelector("#manual-location");
+const manualLocationInput = document.querySelector("#manual-location-input");
+const nearbyVendorHeading = document.querySelector("#nearby-vendors h3");
+const nearbyVendorList = document.querySelector("#nearby-vendor-list");
+
+const demoVendors = [
+    { name: "Mehendi by Sravya", service: "Mehendi", area: "Madhurawada", city: "Visakhapatnam", pincodes: ["530048"] },
+    { name: "Pearl Decor Studio", service: "Decorations", area: "MVP Colony", city: "Visakhapatnam", pincodes: ["530017"] },
+    { name: "Glow Makeup Atelier", service: "Makeup", area: "Gajuwaka", city: "Visakhapatnam", pincodes: ["530026"] }
+];
+
+function setLocationStatus(message) {
+    locationStatus.textContent = message;
+}
+
+function renderNearbyVendors(locationText) {
+    const normalizedLocation = locationText.toLowerCase();
+    const isVisakhapatnamArea = ["visakhapatnam", "vizag", "madhurawada", "mvp colony", "gajuwaka", "530048", "530017", "530026"]
+        .some((term) => normalizedLocation.includes(term));
+    nearbyVendorList.replaceChildren();
+
+    if (!isVisakhapatnamArea) {
+        nearbyVendorHeading.textContent = "No demo vendors in this location yet";
+        const emptyState = document.createElement("p");
+        emptyState.textContent = "Vendor availability will appear here when Velsa expands to this location.";
+        nearbyVendorList.append(emptyState);
+        return;
+    }
+
+    const isBroadVisakhapatnamLocation = ["visakhapatnam", "vizag", "madhurawada", "530048"]
+        .some((term) => normalizedLocation.includes(term));
+    const matches = isBroadVisakhapatnamLocation
+        ? demoVendors
+        : demoVendors.filter((vendor) =>
+            normalizedLocation.includes(vendor.area.toLowerCase()) ||
+            vendor.pincodes.some((pincode) => normalizedLocation.includes(pincode))
+        );
+    const vendorsToShow = matches;
+    nearbyVendorHeading.textContent = `Vendors near ${locationText}`;
+
+    if (vendorsToShow.length === 0) {
+        nearbyVendorHeading.textContent = "No demo vendors in this location yet";
+        return;
+    }
+
+    vendorsToShow.forEach((vendor) => {
+        const card = document.createElement("article");
+        card.className = "nearby-vendor-card";
+        const service = document.createElement("span");
+        service.textContent = vendor.service;
+        const name = document.createElement("h4");
+        name.textContent = vendor.name;
+        const area = document.createElement("p");
+        area.textContent = `${vendor.area}, ${vendor.city} · ${vendor.pincodes[0]}`;
+        card.append(service, name, area);
+        nearbyVendorList.append(card);
+    });
+}
+
+function selectLocation(locationText) {
+    locationDisplay.textContent = locationText;
+    renderNearbyVendors(locationText);
+}
+
+function reverseGeocode(latitude, longitude) {
+    const url = new URL("https://nominatim.openstreetmap.org/reverse");
+    url.searchParams.set("format", "jsonv2");
+    url.searchParams.set("lat", String(latitude));
+    url.searchParams.set("lon", String(longitude));
+    url.searchParams.set("zoom", "18");
+    url.searchParams.set("addressdetails", "1");
+
+    return fetch(url, {
+        headers: { "Accept-Language": "en" }
+    }).then((response) => {
+        if (!response.ok) throw new Error("Reverse geocoding failed");
+        return response.json();
+    });
+}
+
+detectLocationButton.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+        setLocationStatus("Location detection is not supported by this browser.");
+        return;
+    }
+
+    detectLocationButton.disabled = true;
+    setLocationStatus("Waiting for location permission...");
+    navigator.geolocation.getCurrentPosition(async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+            const result = await reverseGeocode(latitude, longitude);
+            const address = result.address || {};
+            const area = address.suburb || address.neighbourhood || address.village || address.town || address.city_district || "";
+            const city = address.city || address.town || address.village || address.county || "";
+            selectLocation([area, city].filter(Boolean).join(", ") || result.display_name || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+            setLocationStatus("Location detected.");
+        } catch (error) {
+            selectLocation(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+            setLocationStatus("Coordinates detected. Address lookup was unavailable.");
+        } finally {
+            detectLocationButton.disabled = false;
+        }
+    }, (error) => {
+        detectLocationButton.disabled = false;
+        const messages = {
+            1: "Location permission was denied. Enter your location manually.",
+            2: "Your location is currently unavailable.",
+            3: "Location detection timed out."
+        };
+        setLocationStatus(messages[error.code] || "Location detection failed.");
+    }, {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 300000
+    });
+});
+
+manualLocationForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const locationText = manualLocationInput.value.trim();
+    if (!locationText) {
+        setLocationStatus("Enter a city, area or pincode.");
+        manualLocationInput.focus();
+        return;
+    }
+    selectLocation(locationText);
+    setLocationStatus("Location updated.");
+});
+
 const accountModal = document.querySelector("#account-modal");
 const accountForm = document.querySelector("#account-form");
 const accountTitle = document.querySelector("#account-title");

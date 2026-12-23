@@ -61,6 +61,23 @@
                 <a href="#services" class="explore-btn">Explore Services <span aria-hidden="true">→</span></a>
                 <a href="#contact" class="text-link">Plan your event</a>
             </div>
+            <div class="location-selector" aria-labelledby="location-selector-title">
+                <div class="location-selector-heading">
+                    <div>
+                        <span id="location-selector-title">Your location</span>
+                        <strong id="selected-location">Location not set</strong>
+                    </div>
+                    <button type="button" id="detect-location" class="detect-location">
+                        <span aria-hidden="true">⌖</span> Detect my location
+                    </button>
+                </div>
+                <form id="manual-location" class="manual-location">
+                    <label for="manual-location-input" class="sr-only">City, area or pincode</label>
+                    <input id="manual-location-input" name="location" placeholder="City, area or pincode" autocomplete="postal-code">
+                    <button type="submit">Search</button>
+                </form>
+                <p id="location-status" class="location-status" role="status" aria-live="polite"></p>
+            </div>
         </div>
         <div class="hero-details" aria-hidden="true">
             <span>01</span>
@@ -117,6 +134,13 @@
             <a href="#contact"><span><b>01</b> Visakhapatnam</span><span>Explore →</span></a>
             <a href="#contact"><span><b>02</b> Andhra Pradesh</span><span>Explore →</span></a>
             <a href="#contact"><span><b>03</b> Nearby cities</span><span>Explore →</span></a>
+        </div>
+        <div class="nearby-vendors" id="nearby-vendors" aria-live="polite">
+            <div class="nearby-vendors-heading">
+                <span class="section-kicker">Available nearby</span>
+                <h3>Set a location to see vendors</h3>
+            </div>
+            <div id="nearby-vendor-list" class="nearby-vendor-list"></div>
         </div>
     </section>
     <section class="packages" id="packages">
